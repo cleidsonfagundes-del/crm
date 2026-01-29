@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Kanban - Sistema de Gestão de Vendas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>🎯 CRM Kanban</h1>
+                <nav class="main-nav">
+                    <button class="nav-btn active" data-view="kanban">
+                        <span>📊</span> Funil de Vendas
+                    </button>
+                    <button class="nav-btn" data-view="dashboard">
+                        <span>📈</span> Dashboard
+                    </button>
+                </nav>
+                <button class="btn-primary" id="newClientBtn">
+                    <span>➕</span> Nova Oportunidade
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Kanban View -->
+            <div class="view-container active" id="kanbanView">
+                <div class="filters-bar">
+                    <select id="stageFilter" class="filter-select">
+                        <option value="">Todas as etapas</option>
+                        <option value="lead">Lead</option>
+                        <option value="contatado">Contatado</option>
+                        <option value="proposta">Proposta enviada</option>
+                        <option value="negociacao">Negociação</option>
+                        <option value="fechamento">Fechamento</option>
+                        <option value="venda">Venda</option>
+                        <option value="faturamento">Faturamento</option>
+                        <option value="instalacao">Acompanhar instalação</option>
+                        <option value="finalizada">Venda finalizada</option>
+                        <option value="perda">Perda</option>
+                    </select>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Buscar por nome, telefone ou email...">
+                    </div>
+                </div>
+
+                <div class="kanban-board" id="kanbanBoard">
+                    <!-- Columns will be generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Dashboard View -->
+            <div class="view-container" id="dashboardView">
+                <div class="dashboard-container">
+                    <div class="dashboard-header">
+                        <h2>📈 Dashboard de Vendas</h2>
+                        <button class="btn-secondary" id="refreshDashboard">🔄 Atualizar</button>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card total">
+                            <div class="metric-icon">💰</div>
+                            <div class="metric-content">
+                                <h3>Total em Aberto</h3>
+                                <p class="metric-value" id="totalOpen">R$ 0,00</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-card success">
+                            <div class="metric-icon">✅</div>
+                            <div class="metric-content">
+                                <h3>Vendas Finalizadas</h3>
+                                <p class="metric-value" id="totalFinalized">R$ 0,00</p>
+                            </div>
+                        </div>
+
+                        <div class="metric-card danger">
+                            <div class="metric-icon">❌</div>
+                            <div class="metric-content">
+                                <h3>Perdas</h3>
+                                <p class="metric-value" id="totalLost">R$ 0,00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stage-details">
+                        <h3>📊 Detalhamento por Etapa</h3>
+                        <div class="stage-table">
+                            <table id="stageDetailsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Etapa</th>
+                                        <th>Quantidade</th>
+                                        <th>Valor Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Will be populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="loss-analysis">
+                        <h3>📉 Análise de Perdas</h3>
+                        <div class="loss-reasons" id="lossReasons">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Client Form -->
+    <div class="modal" id="clientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nova Oportunidade</h2>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="clientForm" class="client-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clientName">Nome do Cliente *</label>
+                        <input type="text" id="clientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectName">Nome da Obra</label>
+                        <input type="text" id="projectName">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">Telefone</label>
+                        <input type="tel" id="phone" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="cpf">CPF</label>
+                        <input type="text" id="cpf" placeholder="000.000.000-00">
+                    </div>
+                    <div class="form-group">
+                        <label for="cnpj">CNPJ</label>
+                        <input type="text" id="cnpj" placeholder="00.000.000/0000-00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Endereço</label>
+                    <input type="text" id="address">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="saleValue">Valor da Venda *</label>
+                        <input type="text" id="saleValue" placeholder="R$ 0,00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stage">Etapa do Funil *</label>
+                        <select id="stage" required>
+                            <option value="lead">Lead</option>
+                            <option value="contatado">Contatado</option>
+                            <option value="proposta">Proposta enviada</option>
+                            <option value="negociacao">Negociação</option>
+                            <option value="fechamento">Fechamento</option>
+                            <option value="venda">Venda</option>
+                            <option value="faturamento">Faturamento</option>
+                            <option value="instalacao">Acompanhar instalação</option>
+                            <option value="finalizada">Venda finalizada</option>
+                            <option value="perda">Perda</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group loss-reason-group" id="lossReasonGroup" style="display: none;">
+                    <label for="lossReason">Motivo da Perda *</label>
+                    <select id="lossReason">
+                        <option value="">Selecione um motivo</option>
+                        <option value="preco">Preço</option>
+                        <option value="prazo">Prazo</option>
+                        <option value="concorrencia">Concorrência</option>
+                        <option value="desistencia">Desistência do cliente</option>
+                        <option value="sem_orcamento">Sem orçamento</option>
+                        <option value="outro">Outro</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="otherReasonGroup" style="display: none;">
+                    <label for="otherReason">Especifique o motivo *</label>
+                    <textarea id="otherReason" rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="cancelBtn">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
